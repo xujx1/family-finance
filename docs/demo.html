@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Family Finance · 2.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#123f36;font:16px/1.5 system-ui,sans-serif}main,header{max-width:1080px;margin:auto;padding:0 26px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-block:26px;border-bottom:1px solid #d8dfd7}header b{font-size:19px;letter-spacing:-.5px}b i{display:inline-block;border-radius:10px 10px 1px;background:#164a3d;color:#daf690;padding:2px 9px;font-style:normal;margin-right:8px}button,input{font:inherit;color:inherit;border:1px solid #cdd7d0;border-radius:11px;padding:11px 17px;background:transparent;min-height:46px}button{cursor:pointer;font-weight:600}button:hover{box-shadow:0 0 0 2px #97b4a5}button:focus-visible,input:focus-visible{outline:3px solid #c4812c;outline-offset:3px}h1{font:normal clamp(39px,5.1vw,68px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:14px 0 12px}p{margin:0;color:#516b62}main{padding-block:48px}small{font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:.12em}section{display:grid;grid-template-columns:1.06fr 1fr;gap:20px;margin:34px 0 24px}article{background:white;border:1px solid #e1e5df;border-radius:24px;padding:32px;min-width:0}.card{background:#104938;color:white;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:22px}.card button{border-color:#629083;font-size:14px}.card small,.card p{color:#cfe6d9}.card strong{display:block;font-size:42px;letter-spacing:-1px;font-weight:500;line-height:1.3;overflow-wrap:anywhere}.bar{height:10px;border-radius:6px;background:#558674;margin:18px 0 12px;overflow:hidden}.bar div{height:100%;background:#d9f79f}.foot{padding-top:18px;border-top:1px solid #558674}.foot span{font-size:20px}.pill{color:#18553e;background:#e6f3d5;padding:6px 12px;border-radius:40px;font-size:13px}h2{margin:18px 0 7px;font-size:25px;letter-spacing:-.03em}label{display:block;font-weight:600;margin:22px 0 8px}input{width:100%;font-size:19px;min-width:0}.go{width:100%;background:#154d3d;color:white;margin-top:13px}#msg{color:#a03b14;font-size:14px}#msg:not(:empty){margin-top:8px}.link{border:0;text-decoration:underline;text-underline-offset:4px;padding:6px 0;font-size:14px}.muted{font-size:14px}.circle{display:inline-block;width:8px;height:8px;background:#6a984a;border-radius:50%;margin-right:7px}svg{width:94px;height:72px}.notice{max-width:730px}.done{padding:16px;background:#eef6e5;border-radius:10px;margin-top:22px}.empty{grid-column:1/-1;text-align:center}.empty button{margin-top:20px}@media(max-width:750px){header,main{padding:19px 16px}section{grid-template-columns:1fr;margin-top:20px}article{padding:22px}.card{gap:16px}.card strong{font-size:34px}svg{width:68px}header b{font-size:16px}h1{font-size:39px}}
+</style></head><body><header><b><i>F</i>Family Finance</b><button id="lang">中文</button></header><main id="app"></main>
+<script>
+const app=document.querySelector('#app'),lang=document.querySelector('#lang');
+let zh=false,visible=false,paid=null,empty=false,value='',invalid=false;
+const t=(en,cn)=>zh?cn:en, price=n=>visible?'$'+(n/100).toFixed(2):'••••';
+function render(focus){
+document.documentElement.lang=zh?'zh-CN':'en';lang.textContent=t('中文','English');
+app.innerHTML=`<small><span class="circle"></span>${t('Offline demo · 2.0','离线演示 · 2.0')}</small>
+<h1>${t('From plan to payment','从预算到实付')}</h1>
+<p>${t('A shared budget is approved. See what changes when you record a receipt.','家庭预算已经通过审批。试着记一笔收据，看看可用额度如何变化。')}</p>
+<section>${empty?`<article class="empty"><h2>${t('No sample loaded','暂无示例')}</h2><p>${t('Use a fictional grocery run to explore the ledger.','载入一笔虚构的采购预算，体验记账。')}</p><button id="load">${t('Load example','载入示例')}</button></article>`:`
+<article class="card"><div class="row"><small>${t('Weekend groceries','周末采购')}</small><button id="mask" aria-pressed="${visible}">${visible?t('Hide amounts','隐藏金额'):t('Show amounts','显示金额')}</button></div>
+<div><svg viewBox="0 0 100 75" aria-hidden="true"><g stroke="#d8f597" fill="none" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M11 29h77l-9 36H20zM27 29L43 8m29 21L57 8M9 29h82M35 40l3 14m12-14v14m15-14-3 14"/></g></svg>
+<p>${t('Remaining budget','剩余预算')}</p><strong>${price(12000-(paid||0))}</strong>
+<div class="bar"><div style="width:${visible?100-(paid||0)/120:0}%"></div></div>
+<div class="row muted"><span>${t('Spent','已记支出')} ${price(paid||0)}</span><span>${t('Approved','已批预算')} ${price(12000)}</span></div></div>
+<div class="row foot"><p>${t('Ledger entries','账本记录')}</p><span>${paid?1:0}</span></div></article>
+<article><div class="row"><small>${t('Shared ledger','家庭账本')}</small><b class="pill">${paid?t('Recorded','已入账'):t('Budget approved','预算已批')}</b></div>
+<h2>${paid?t('Receipt recorded','收据已记入示例账本'):t('Review a receipt','核对收据')}</h2>
+<p>${paid?t('Only the actual payment counts as spending. Undo to correct the amount.','只有实付计入支出。若金额有误，可以撤销后重记。'):t('Approval alone leaves the ledger untouched. Try a fictional payment of $36.50.','审批不会自动记账。可以试填一笔虚构的 36.50 美元支出。')}</p>
+${paid?`<div class="done" role="status" tabindex="-1" id="receipt">${t('Groceries','采购')} · ${price(paid)}</div><button id="undo" class="go">${t('Undo entry','撤销入账')}</button>`:`
+<form id="pay"><label for="amount">${t('Amount paid (USD)','实付金额（美元）')}</label><input id="amount" inputmode="decimal" autocomplete="off" aria-describedby="msg" placeholder="0.00"><p role="alert" id="msg"></p>
+<button class="go">${t('Record sample payment','记入示例账本')}</button></form>`}
+<button class="link" id="clear">${t('Clear example','清空示例')}</button></article>`}</section>
+<p class="notice muted">${t('Fictional data only. No login, bank connection or transfer. Refresh to reset.','仅使用虚构数据，无需登录，不连接银行或发起转账。刷新即可重置。')}</p>`;
+const el=id=>document.getElementById(id);
+if(empty)el('load').onclick=()=>{empty=false;render('mask')};
+else {
+el('mask').onclick=()=>{visible=!visible;render('mask')};
+el('clear').onclick=()=>{empty=true;visible=false;paid=null;value='';invalid=false;render('load')};
+if(paid)el('undo').onclick=()=>{paid=null;value='';render('amount')};
+else {
+el('amount').value=value;el('amount').oninput=e=>{value=e.target.value;invalid=false;el('msg').textContent=''};
+if(invalid)el('msg').textContent=t('Enter $0.01 to $120.00, with up to two decimals.','请输入 0.01 至 120.00，最多两位小数。');
+el('pay').onsubmit=e=>{e.preventDefault();if(paid!==null)return;const s=value.trim(),cents=Math.round(Number(s)*100);if(!/^\d{1,3}(\.\d{1,2})?$/.test(s)||cents<1||cents>12000){invalid=true;render('amount');return}paid=cents;value='';invalid=false;render('receipt')};
+}}
+if(focus)el(focus)?.focus();
+}lang.onclick=()=>{zh=!zh;render()};render();
+</script></body></html>
